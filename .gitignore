@@ -1,15 +1,41 @@
-# Ignore large raw data
+# -----------------------------
+# DATA (large / raw)
+# -----------------------------
 data/era5/
 data/raw/
+*.nc
+*.tar
+*.gz
 
-# Ignore temporary files
-*.tmp
+# -----------------------------
+# Jupyter
+# -----------------------------
+.ipynb_checkpoints/
+
+# -----------------------------
+# LaTeX build files
+# -----------------------------
+*.aux
 *.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.toc
 
-# Ignore system files
+# -----------------------------
+# System
+# -----------------------------
 .DS_Store
 Thumbs.db
 
-# Ignore python cache
+# -----------------------------
+# Python
+# -----------------------------
 __pycache__/
 *.pyc
+
+# -----------------------------
+# Database / temp
+# -----------------------------
+*.db
