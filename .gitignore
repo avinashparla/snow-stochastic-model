@@ -1,0 +1,15 @@
+# Ignore large raw data
+data/era5/
+data/raw/
+
+# Ignore temporary files
+*.tmp
+*.log
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore python cache
+__pycache__/
+*.pyc
