@@ -55,3 +55,51 @@ Traditional snow models capture **mean behavior** but fail to represent:
 ---
 
 ## 📁 Repository Structure
+
+notebooks/ → Full workflow
+latex/ → Paper source
+figures/ → Generated figures
+processed/ → Model outputs (small subset)
+
+
+---
+
+## ▶️ How to Run
+
+1. Install dependencies:
+   pip install -r requirements.txt
+
+2. Run notebooks in order:
+
+- `01_merge_and_explore.ipynb`  
+- `02_modeling.ipynb`  
+- `03_metrics.ipynb`  
+- `04_figures.ipynb`  
+
+---
+
+## 📂 Data
+
+- ERA5-Land: https://cds.climate.copernicus.eu/  
+- Copernicus DEM (GLO-30)
+
+⚠️ Raw data not included due to size constraints.  
+Scripts are provided for full reproducibility.
+
+---
+
+## 📄 Paper
+
+Preprint coming soon (arXiv)
+
+---
+
+## 👨‍💻 Author
+
+**Avinash Parla**
+
+---
+
+## 📜 License
+
+MIT License
