@@ -1,3 +1,6 @@
+![Python](https://img.shields.io/badge/Python-3.x-blue)
+![Status](https://img.shields.io/badge/Status-Research-green)
+![License](https://img.shields.io/badge/License-MIT-yellow)
 # 🌨️ Stochastic Snow Modeling
 
 **Comparative Stochastic Modeling of Snow Surface Evolution Using Volatility and Risk-Based Metrics**
