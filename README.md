@@ -54,6 +54,25 @@ Traditional snow models capture **mean behavior** but fail to represent:
 
 ---
 
+## 📊 Validation
+
+The model is validated against key physical drivers:
+
+* **Wind Variability vs Instability**
+* **Terrain Slope vs Instability**
+* **Correlation Analysis**
+
+Validation notebook:
+`notebooks/05_validation.ipynb`
+
+Key results:
+
+* Strong positive correlation with wind variability (~0.87)
+* Moderate negative correlation with slope (~-0.56)
+
+These results confirm the physical consistency of the stochastic modeling framework.
+
+
 ## 📁 Repository Structure
 
 notebooks/ → Full workflow
@@ -74,7 +93,8 @@ processed/ → Model outputs (small subset)
 - `01_merge_and_explore.ipynb`  
 - `02_modeling.ipynb`  
 - `03_metrics.ipynb`  
-- `04_figures.ipynb`  
+- `04_figures.ipynb`
+- `05_validation.ipynb`
 
 ---
 
