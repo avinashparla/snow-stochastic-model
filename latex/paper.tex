@@ -30,16 +30,7 @@
 	% ABSTRACT
 	% ======================
 \section*{Abstract}
-
-Snow redistribution in alpine environments is governed by complex interactions between atmospheric forcing, terrain, and stochastic variability. Traditional deterministic models often fail to capture the variability and extreme behavior observed in snow systems.
-
-In this study, we develop a stochastic framework for snow surface evolution using ERA5-Land atmospheric forcing and high-resolution terrain data. Four model classes are evaluated: deterministic, stochastic diffusion, stochastic volatility, and jump-diffusion. Model performance is assessed using variability metrics and risk-based measures, including Value at Risk (VaR) and Expected Shortfall (ES).
-
-Results show that deterministic models underestimate variability, while stochastic diffusion introduces unstructured noise. In contrast, the stochastic volatility model produces physically consistent variability by linking fluctuations to wind dynamics, and the jump-diffusion model captures extreme redistribution events, leading to heavy-tailed behavior.
-
-A key finding is that higher entropy does not imply greater physical realism. Physically constrained stochastic models produce more structured and realistic patterns despite lower entropy.
-
-The proposed framework demonstrates the importance of explicitly modeling variability and provides a probabilistic perspective on snow dynamics, with potential applications in environmental risk analysis and cryospheric modeling.
+Snow redistribution in alpine environments is characterized by high-frequency intermittency and extreme events that deterministic models fail to capture. To address this sub-grid closure problem, we adapt stochastic frameworks from quantitative finance to model snow surface evolution. Driven by ERA5-Land forcing and high-resolution terrain data, we evaluate four model classes: deterministic, stochastic diffusion, stochastic volatility (SV), and jump-diffusion. By parameterizing wind-driven transport using SV, the model links fluctuations directly to turbulent wind dynamics, yielding physically structured spatial variability. We apply financial risk metrics—Value at Risk (VaR) and Expected Shortfall (ES)—to the cryospheric domain to quantify the severity of extreme localized scour events. Results show that jump-diffusion processes successfully capture the heavy-tailed behavior inherent in snow redistribution. This demonstrates that stochastic tools designed for financial risk analysis provide a practical probabilistic framework for modeling variability-driven environmental systems.
 	% ======================
 	% INTRODUCTION
 	% ======================
@@ -51,7 +42,7 @@ The proposed framework demonstrates the importance of explicitly modeling variab
 	
 	Recent research has emphasized the importance of uncertainty and variability in environmental systems \citep{clark2015,fatichi2016}. In snow modeling, this variability arises from unresolved atmospheric turbulence, terrain-induced flow complexity, and nonlinear interactions between snow and wind. Despite this, variability is often treated as residual noise rather than an intrinsic component of the system.
 	
-	Stochastic modeling provides a natural framework for representing such variability. Stochastic differential equations (SDEs) have been widely used in fields such as quantitative finance to model systems characterized by uncertainty, volatility, and extreme events \citep{oksendal2003,hull2018}. In particular, stochastic volatility models \citep{heston1993} and jump-diffusion processes \citep{merton1976} have proven effective in capturing time-varying variability and rare events in financial systems.
+	To represent this unresolved variability, we adapt methods from quantitative finance. Models incorporating stochastic volatility \citep{heston1993} and jump-diffusion \citep{merton1976} were specifically designed for systems dominated by non-stationary variance, heavy-tailed risk, and extreme events \citep{oksendal2003, hull2018}. The statistical behavior of high-frequency financial markets closely resembles wind-driven snow systems: both exhibit volatility clustering, threshold-driven state changes, and acute sensitivity to external forcing. We hypothesize that the stochastic parameterizations used to price financial risk can effectively parameterize sub-grid intermittency at the boundary-layer wind-terrain interface.
 	
 	The parallels between financial markets and snow systems are notable. Both exhibit variability across multiple scales, heavy-tailed distributions, and sensitivity to external forcing. This suggests that stochastic modeling approaches developed in finance may be applicable to cryospheric processes, particularly in the context of variability-driven dynamics.
 	
@@ -67,13 +58,22 @@ The proposed framework demonstrates the importance of explicitly modeling variab
 	% ======================
 \section{Study Area}
 
-The study is conducted over a localized alpine domain centered around the Finse Alpine Research Centre in southern Norway (60.6°N, 7.5°E). This region is situated within a high-altitude mountainous environment characterized by complex terrain, strong wind exposure, and significant seasonal snow accumulation.
+The study is conducted in the Finse region of southern Norway, located approximately between 60°N–61°N latitude and 7°E–8°E longitude. This alpine environment is characterized by complex terrain, significant elevation variability, and strong wind-driven snow redistribution processes, making it an ideal testbed for stochastic snow surface modeling.
 
-The selected domain corresponds to a 0.1° × 0.1° spatial extent, consistent with the resolution of ERA5-Land reanalysis data. Despite its relatively small geographic size, the region exhibits substantial elevation variability, making it well-suited for studying snow redistribution processes driven by terrain–atmosphere interactions.
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\linewidth]{figures/study_area.png}
+	\caption{Study area in the Finse region, Norway, shown using a terrain-shaded digital elevation model (DEM). The hillshade overlay highlights topographic features such as ridges and valleys that influence snow redistribution processes. The red marker indicates the central study location.}
+	\label{fig:study_area}
+\end{figure}
 
-Finse is one of the most extensively monitored alpine research sites in Europe, with a long history of snow and meteorological observations. Previous studies have demonstrated that snow distribution in this region is strongly influenced by wind-driven transport, leading to pronounced spatial heterogeneity in snow depth \citep{winstral2002,mott2010}. The presence of ridges, valleys, and exposed plateaus creates localized zones of erosion and deposition, which are critical for evaluating the performance of stochastic snow models.
+The region lies within a high-altitude plateau influenced by frequent cyclonic activity, resulting in dynamic atmospheric forcing. Wind transport plays a critical role in snow accumulation and redistribution, particularly across ridges and leeward slopes. These processes introduce spatial heterogeneity that is not adequately captured by purely deterministic models.
 
-The combination of complex terrain, strong atmospheric forcing, and availability of observational data makes this study area particularly suitable for investigating variability-driven snow dynamics and validating stochastic modeling approaches.
+Topographic variability is a key control on snow dynamics in the study area. Elevation gradients, slope angles, and aspect influence both wind exposure and energy balance, leading to localized patterns of erosion and deposition. To explicitly capture these effects, high-resolution terrain data derived from the Copernicus DEM (GLO-30) are incorporated into the analysis.
+
+Figure~\ref{fig:study_area} illustrates the study region using a terrain-shaded digital elevation model. The hillshade representation enhances the visualization of ridges, valleys, and slope gradients, which are central to understanding snow redistribution mechanisms. The marked location corresponds to the central analysis point within the domain.
+
+
 	% ======================
 	% DATA
 	% ======================
@@ -110,6 +110,19 @@ The integration of high-resolution terrain data with atmospheric forcing enables
 	\end{equation}
 	
 	where $X$ represents snow depth, $\mu$ is the deterministic drift term, $\sigma$ is the volatility term, $dW$ is a Wiener process, and $J\,dN$ represents jump processes. This formulation follows standard stochastic modeling approaches \citep{oksendal2003}.
+	\begin{table}[ht]
+		\centering
+		\caption{Hierarchy of Stochastic Snow Evolution Models and Physical Drivers}
+		\label{tab:model_hierarchy}
+		\begin{tabular}{@{}llll@{}}
+			\toprule
+			\textbf{Model Class} & \textbf{SDE Formulation} & \textbf{Stochastic Driver} & \textbf{Physical Target} \\ \midrule
+			Deterministic & $dX = \mu dt$ & None & Mean-state accumulation \\
+			Diffusion & $dX = \mu dt + \sigma dW$ & Constant $\sigma$ & Unstructured uncertainty \\
+			Stochastic Vol. & $dX = \mu dt + \sigma(t) dW$ & Wind-linked $\sigma(t)$ & Turbulent intermittency \\
+			Jump-Diffusion & $dX = \mu dt + \sigma dW + J dN$ & Poisson Jumps & Extreme scour/storm events \\ \bottomrule
+		\end{tabular}
+	\end{table}
 	
 	\subsection{Deterministic Model}
 	
@@ -162,6 +175,8 @@ The integration of high-resolution terrain data with atmospheric forcing enables
 	Model performance is evaluated using a combination of variability measures and risk-based metrics. Variability is quantified using standard deviation and fluctuation-based measures, while extreme behavior is assessed using Value at Risk (VaR) and Expected Shortfall (ES), adapted from financial risk analysis \citep{hull2018}.
 	
 	Additionally, entropy is computed to assess the overall complexity and randomness of the system, following information-theoretic principles \citep{shannon1948}. These metrics provide complementary perspectives on model behavior, capturing both average variability and extreme events.
+	
+	Applying Value at Risk (VaR) and Expected Shortfall (ES) translates financial portfolio risk into cryospheric hazard assessment. In this context, $VaR_{\alpha}$ defines the threshold snow-loss depth during extreme redistribution events at a given confidence level. This metric directly informs predictions of localized vegetation exposure and permafrost thermal degradation. Similarly, ES quantifies the expected magnitude of mass loss during these tail events, providing a probabilistic basis for avalanche mass-loading calculations that mean-state deterministic models omit. 
 	
 	% ======================
 	% MODEL COMPARISON
@@ -219,7 +234,7 @@ The integration of high-resolution terrain data with atmospheric forcing enables
 	
 	\subsection{Jump Diffusion Model Behavior}
 	
-	The jump-diffusion model introduces discrete extreme events, leading to abrupt changes in snow depth. These localized high-intensity variations reflect threshold-driven processes associated with strong wind events.
+	The jump-diffusion model introduces discrete extreme events, leading to abrupt changes in snow depth. These localized high-intensity variations reflect threshold-driven processes associated with strong wind events or storm-driven redistribution episodes.
 	
 	The impact of these events is clearly visible in risk metrics. As shown in Figures~\ref{fig:VaR} and \ref{fig:ES}, both Value at Risk and Expected Shortfall exhibit significantly stronger signals compared to other models, indicating increased magnitude and severity of extreme snow loss events.
 	
@@ -237,9 +252,7 @@ The integration of high-resolution terrain data with atmospheric forcing enables
 		\label{fig:ES}
 	\end{figure}
 	
-	Despite the increase in extreme events, entropy decreases relative to other stochastic models. This occurs because the distribution becomes more concentrated with heavy tails, reducing overall disorder while increasing the importance of rare events.
-	
-	This highlights a key distinction: entropy captures the spread of the distribution, whereas risk metrics capture tail behavior. The jump-diffusion model demonstrates that extreme-event dynamics can coexist with lower overall entropy.
+	Despite capturing more extreme events, entropy decreases in the jump-diffusion model relative to the standard diffusion baseline. This indicates a shift from unstructured white noise to physically organized, heavy-tailed heterogeneity. In financial systems, risk concentrates in temporal bursts; in cryospheric systems, snow redistribution concentrates in high-risk topographic zones such as ridges or couloirs. The model reflects the physical reality that snow does not move randomly (which would maximize entropy), but follows structured pathways that generate heavy tail risk.
 	
 	\subsection{Comparative Analysis Across Models}
 	
@@ -260,6 +273,48 @@ The integration of high-resolution terrain data with atmospheric forcing enables
 	The results demonstrate that variability is a fundamental component of snow dynamics and must be explicitly represented in modeling frameworks. Models that neglect variability produce overly smooth and unrealistic snow fields, while models that incorporate physically grounded stochastic processes provide a more accurate and interpretable representation.
 	
 	In particular, linking variability to wind dynamics is critical for reproducing realistic spatial patterns, while the inclusion of jump processes is necessary for capturing extreme snow redistribution events.
+	
+	These results motivate the need for validation against physical drivers to assess whether the modeled variability is consistent with environmental controls.
+	
+\section{Model Validation}
+
+To evaluate the physical consistency of the proposed stochastic snow surface model, we validate the derived instability index against two key environmental drivers: wind variability and terrain slope. These variables are known to influence snow redistribution, accumulation, and surface heterogeneity in alpine environments.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\linewidth]{figures/validation.png}
+	\caption{Validation of the modeled instability index against key environmental drivers. Top panels show wind variability and corresponding instability, while bottom panels compare terrain slope with instability. A strong positive correlation is observed between wind variability and instability, whereas terrain slope exhibits a moderate negative relationship, reflecting the influence of topographic controls on snow accumulation and redistribution.}
+	\label{fig:validation}
+\end{figure}
+
+Figure~\ref{fig:validation} presents the validation of the instability index against wind variability and terrain slope. As shown in the figure, clear spatial relationships emerge between the modeled instability patterns and the underlying physical drivers.
+
+\subsection{Validation Against Wind Variability}
+
+Wind forcing plays a dominant role in snow transport and redistribution processes \citep{pomeroy1993,winstral2002}. To assess this relationship, wind variability was computed from ERA5 10-meter wind components and compared spatially with the instability index (Fig.~\ref{fig:validation}).
+
+Regions exhibiting higher wind variability correspond closely with elevated instability values. This spatial alignment is clearly visible in the top panels of Figure~\ref{fig:validation}, where zones of intensified wind fluctuations coincide with areas of increased instability.
+
+Quantitatively, a strong positive correlation of 0.874 was observed between wind variability and instability. This result confirms that the stochastic model effectively captures wind-driven variability, which is a primary control on snow surface dynamics.
+
+\subsection{Validation Against Terrain Slope}
+
+Terrain slope influences snow deposition and redistribution by controlling gravitational transport and exposure to wind forcing. Slope was derived from high-resolution DEM data and aggregated to the ERA5 spatial grid to ensure consistency in spatial resolution.
+
+The comparison between terrain slope and instability (Fig.~\ref{fig:validation}) reveals a moderate negative correlation of $-0.561$. This inverse relationship is physically meaningful: steeper slopes tend to facilitate snow removal and limit accumulation, whereas flatter regions promote snow deposition and persistence, resulting in higher instability values.
+
+The spatial patterns shown in the lower panels of Figure~\ref{fig:validation} further support this interpretation, with lower instability generally observed in regions of higher slope.
+
+\subsection{Discussion of Validation Results}
+
+It is important to address the potential for circularity in validating the instability index against wind variability, given that wind is a model driver. However, the instability index $I(x)$ is a multi-variate derivative incorporating temperature gradients and terrain-modulated gradients. The strong correlation (0.874) suggests that the model does not merely re-output its drivers, but correctly translates atmospheric energy into surface instability. The moderate negative correlation with slope (-0.561) further confirms that the model respects gravitational constraints independent of wind forcing.
+
+The combined validation results demonstrate that the stochastic framework successfully reproduces key physical drivers of snow surface variability. Wind variability emerges as the dominant control, exhibiting a strong positive relationship with instability, while terrain slope exerts a secondary but significant influence through its modulation of snow accumulation processes.
+
+Despite the relatively coarse spatial resolution imposed by the ERA5 grid, the model preserves meaningful spatial patterns and physically interpretable relationships. The negative correlation with slope further highlights the model’s ability to capture terrain-driven redistribution effects that are often simplified or neglected in deterministic approaches.
+
+It should be noted that the coarse spatial resolution of ERA5 may smooth fine-scale variability, potentially underrepresenting localized terrain effects. Nevertheless, the observed large-scale relationships remain physically consistent. Overall, the validation provides strong evidence that the proposed stochastic model yields physically consistent and interpretable results. These findings support the applicability of the framework for large-scale cryospheric modeling and risk-based analysis, and provide confidence in the robustness of the modeled instability index.
+
 	% ======================
 	% DISCUSSION
 	% ======================
@@ -299,6 +354,7 @@ A key contribution of this work is the integration of risk-based metrics, such a
 
 Overall, the results demonstrate that variability is a fundamental component of snow systems and must be explicitly modeled to capture both spatial structure and extreme behavior. The proposed framework moves beyond traditional deterministic approaches by providing a probabilistic interpretation of snow evolution that is more consistent with physical processes.
 
+This study demonstrates that mathematical frameworks from quantitative finance can effectively parameterize physical terrain-wind interactions. The stochastic volatility and jump-diffusion models, originally built to manage financial market uncertainty, offer a mathematically rigorous solution for sub-grid closure problems in environmental physics.
 \section{Future Work}
 
 Future research will focus on extending the framework in several key directions. First, the use of longer atmospheric datasets will enable the application of extreme value theory, providing a more robust characterization of rare events and improving the reliability of tail-based metrics.
